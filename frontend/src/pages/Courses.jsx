@@ -3,7 +3,7 @@ import { useContext, useEffect, useState } from "react";
 import { ThemeContext } from "../ThemeContext";
 import { BookOpen, Users, Sun, Moon, Search } from "lucide-react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 import "../App.css";
 
 function Courses() {
@@ -46,8 +46,8 @@ function Courses() {
           throw new Error("Please login again to view courses.");
         }
 
-        const response = await axios.get(
-          "http://localhost:3000/api/v1/courses",
+        const response = await api.get(
+          "/api/v1/courses",
           {
             headers: {
               Authorization: `Bearer ${token}`

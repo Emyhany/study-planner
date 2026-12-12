@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 import {
   ResponsiveContainer,
@@ -66,18 +66,9 @@ function Dashboard() {
           tasksResponse,
           coursesResponse
         ] = await Promise.all([
-          axios.get(
-            "http://localhost:3000/api/v1/notifications",
-            config
-          ),
-          axios.get(
-            "http://localhost:3000/api/v1/tasks",
-            config
-          ),
-          axios.get(
-            "http://localhost:3000/api/v1/courses",
-            config
-          )
+          api.get("/api/v1/notifications", config),
+          api.get("/api/v1/tasks", config),
+          api.get("/api/v1/courses", config)
         ]);
 
         setNotifications(notificationsResponse.data.data || []);
@@ -154,8 +145,8 @@ function Dashboard() {
   // Mark Notification As Read
   const handleMarkAsRead = async (notificationId) => {
     try {
-      await axios.patch(
-        `http://localhost:3000/api/v1/notifications/${notificationId}/read`,
+      await api.patch(
+        `/api/v1/notifications/${notificationId}/read`,
         {},
         config
       );

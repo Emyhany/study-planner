@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { BookOpen, Mail, Lock } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -70,8 +70,8 @@ function Login() {
     try {
       setLoading(true);
 
-      const response = await axios.post(
-        "http://localhost:3000/api/v1/auth/login",
+      const response = await api.post(
+        "/api/v1/auth/login",
         {
           email: email.trim(),
           password

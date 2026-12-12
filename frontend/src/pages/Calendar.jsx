@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 import "../App.css";
 
 function Calendar() {
@@ -52,8 +52,8 @@ function Calendar() {
 
   async function fetchEvents() {
     try {
-      const response = await axios.get(
-        "http://localhost:3000/api/v1/calendar",
+      const response = await api.get(
+        "/api/v1/calendar",
         config
       );
 
@@ -72,8 +72,8 @@ function Calendar() {
 
   async function fetchCourses() {
     try {
-      const response = await axios.get(
-        "http://localhost:3000/api/v1/courses",
+      const response = await api.get(
+        "/api/v1/courses",
         config
       );
 
@@ -142,8 +142,8 @@ function Calendar() {
       };
 
       if (editingId !== null) {
-        await axios.put(
-          `http://localhost:3000/api/v1/calendar/events/${editingId}`,
+        await api.put(
+          `/api/v1/calendar/events/${editingId}`,
           payload,
           config
         );
@@ -151,8 +151,8 @@ function Calendar() {
         setSuccess("Event updated successfully!");
 
       } else {
-        await axios.post(
-          "http://localhost:3000/api/v1/calendar/events",
+        await api.post(
+          "/api/v1/calendar/events",
           payload,
           config
         );
@@ -190,8 +190,8 @@ function Calendar() {
     setSuccess("");
 
     try {
-      await axios.delete(
-        `http://localhost:3000/api/v1/calendar/events/${eventId}`,
+      await api.delete(
+        `/api/v1/calendar/events/${eventId}`,
         config
       );
 

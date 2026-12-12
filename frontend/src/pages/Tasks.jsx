@@ -1,3 +1,4 @@
+
 import { useContext, useEffect, useState } from "react";
 import { ThemeContext } from "../ThemeContext";
 
@@ -18,7 +19,7 @@ import {
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 import "../App.css";
 
 function Tasks() {
@@ -61,8 +62,8 @@ function Tasks() {
     async function fetchData() {
       try {
         const [tasksResponse, coursesResponse] = await Promise.all([
-          axios.get("http://localhost:3000/api/v1/tasks", config),
-          axios.get("http://localhost:3000/api/v1/courses", config)
+          api.get("/api/v1/tasks", config),
+          api.get("/api/v1/courses", config)
         ]);
 
         const fetchedTasks = tasksResponse.data.data;
@@ -72,8 +73,8 @@ function Tasks() {
 
         const attachmentResponses = await Promise.all(
           fetchedTasks.map(task =>
-            axios.get(
-              `http://localhost:3000/api/v1/attachments/${task.id}`,
+            api.get(
+              `/api/v1/attachments/${task.id}`,
               config
             ).catch(err => {
               console.error(
@@ -196,8 +197,8 @@ function Tasks() {
     try {
       setSaving(true);
 
-      const response = await axios.post(
-        "http://localhost:3000/api/v1/tasks",
+      const response = await api.post(
+        "/api/v1/tasks",
         {
           ...formData,
           course_id: formData.course_id
@@ -278,8 +279,8 @@ function Tasks() {
         task => task.id === editingTaskId
       );
 
-      await axios.put(
-        `http://localhost:3000/api/v1/tasks/${editingTaskId}`,
+      await api.put(
+        `/api/v1/tasks/${editingTaskId}`,
         {
           ...formData,
           course_id: formData.course_id
@@ -337,8 +338,8 @@ function Tasks() {
     if (!confirmed) return;
 
     try {
-      await axios.delete(
-        `http://localhost:3000/api/v1/tasks/${taskId}`,
+      await api.delete(
+        `/api/v1/tasks/${taskId}`,
         config
       );
 
@@ -365,8 +366,8 @@ function Tasks() {
   // Change Task Status
   async function handleStatusChange(taskId, newStatus) {
     try {
-      await axios.patch(
-        `http://localhost:3000/api/v1/tasks/${taskId}/status`,
+      await api.patch(
+        `/api/v1/tasks/${taskId}/status`,
         { status: newStatus },
         config
       );
@@ -406,8 +407,8 @@ function Tasks() {
     }));
 
     try {
-      const response = await axios.post(
-        `http://localhost:3000/api/v1/attachments/${taskId}`,
+      const response = await api.post(
+        `/api/v1/attachments/${taskId}`,
         data,
         {
           headers: {
@@ -446,8 +447,8 @@ function Tasks() {
   // Download Attachment
   async function handleDownloadAttachment(attachment) {
     try {
-      const response = await axios.get(
-        `http://localhost:3000/api/v1/attachments/download/${attachment.id}`,
+      const response = await api.get(
+        `/api/v1/attachments/download/${attachment.id}`,
         {
           ...config,
           responseType: "blob"
@@ -482,8 +483,8 @@ function Tasks() {
     if (!confirmed) return;
 
     try {
-      await axios.delete(
-        `http://localhost:3000/api/v1/attachments/${attachmentId}`,
+      await api.delete(
+        `/api/v1/attachments/${attachmentId}`,
         config
       );
 

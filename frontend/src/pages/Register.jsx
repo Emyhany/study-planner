@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { BookOpen, User, Mail, Lock } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 function Register() {
   const [name, setName] = useState("");
@@ -95,8 +95,8 @@ function Register() {
     try {
       setLoading(true);
 
-      const response = await axios.post(
-        "http://localhost:3000/api/v1/auth/register",
+      const response = await api.post(
+        "/api/v1/auth/register",
         {
           name: name.trim(),
           email: email.trim(),
