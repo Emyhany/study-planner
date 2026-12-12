@@ -1,4 +1,3 @@
-
 import { useContext, useEffect, useState } from "react";
 import { ThemeContext } from "../ThemeContext";
 
@@ -34,6 +33,7 @@ function Tasks() {
 
   const [showForm, setShowForm] = useState(false);
   const [formError, setFormError] = useState("");
+  const [taskErrors, setTaskErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState(null);
 
@@ -131,11 +131,44 @@ function Tasks() {
     return `${year}-${month}-${day}`;
   }
 
+  // Real-time Validation
+  function validateTaskField(field, value) {
+    let message = "";
+
+    if (field === "title" && !value.trim()) {
+      message = "Task title is required.";
+    }
+
+    if (field === "due_date" && !value) {
+      message = "Due date is required.";
+    }
+
+    setTaskErrors(previous => ({
+      ...previous,
+      [field]: message
+    }));
+
+    return !message;
+  }
+
+  function validateTaskForm() {
+    const titleValid = validateTaskField("title", formData.title);
+    const dateValid = validateTaskField("due_date", formData.due_date);
+
+    return titleValid && dateValid;
+  }
+
   function handleInputChange(e) {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+
+    setFormData(previous => ({
+      ...previous,
+      [name]: value
+    }));
+
+    if (taskErrors[name]) {
+      validateTaskField(name, value);
+    }
   }
 
   function resetForm() {
@@ -149,6 +182,7 @@ function Tasks() {
 
     setEditingTaskId(null);
     setFormError("");
+    setTaskErrors({});
     setShowForm(false);
   }
 
@@ -156,6 +190,8 @@ function Tasks() {
   async function handleAddTask(e) {
     e.preventDefault();
     setFormError("");
+
+    if (!validateTaskForm()) return;
 
     try {
       setSaving(true);
@@ -219,6 +255,7 @@ function Tasks() {
     });
 
     setFormError("");
+    setTaskErrors({});
     setShowForm(true);
 
     window.scrollTo({
@@ -231,6 +268,8 @@ function Tasks() {
   async function handleUpdateTask(e) {
     e.preventDefault();
     setFormError("");
+
+    if (!validateTaskForm()) return;
 
     try {
       setSaving(true);
@@ -551,6 +590,7 @@ function Tasks() {
                   priority: "medium"
                 });
                 setFormError("");
+                setTaskErrors({});
                 setShowForm(true);
               }
             }}
@@ -578,23 +618,44 @@ function Tasks() {
           >
             <h3>{editingTaskId ? "Edit Task" : "Add New Task"}</h3>
 
-            <form onSubmit={editingTaskId ? handleUpdateTask : handleAddTask}>
+            <form
+              noValidate
+              onSubmit={editingTaskId ? handleUpdateTask : handleAddTask}
+            >
 
               <div style={{ marginTop: "15px" }}>
-                <label>Task Title *</label>
+                <label htmlFor="task-title">Task Title *</label>
+
                 <input
+                  id="task-title"
                   style={inputStyle}
                   type="text"
                   name="title"
                   placeholder="Enter task title"
                   value={formData.title}
                   onChange={handleInputChange}
+                  onBlur={() => validateTaskField("title", formData.title)}
+                  aria-invalid={!!taskErrors.title}
+                  aria-describedby={
+                    taskErrors.title ? "task-title-error" : undefined
+                  }
                   required
                 />
+
+                {taskErrors.title && (
+                  <p
+                    id="task-title-error"
+                    className="auth-error"
+                    role="alert"
+                  >
+                    {taskErrors.title}
+                  </p>
+                )}
               </div>
 
               <div style={{ marginTop: "15px" }}>
                 <label>Description</label>
+
                 <textarea
                   style={inputStyle}
                   name="description"
@@ -607,6 +668,7 @@ function Tasks() {
 
               <div style={{ marginTop: "15px" }}>
                 <label>Course</label>
+
                 <select
                   style={inputStyle}
                   name="course_id"
@@ -624,19 +686,39 @@ function Tasks() {
               </div>
 
               <div style={{ marginTop: "15px" }}>
-                <label>Due Date *</label>
+                <label htmlFor="task-due-date">Due Date *</label>
+
                 <input
+                  id="task-due-date"
                   style={inputStyle}
                   type="date"
                   name="due_date"
                   value={formData.due_date}
                   onChange={handleInputChange}
+                  onBlur={() =>
+                    validateTaskField("due_date", formData.due_date)
+                  }
+                  aria-invalid={!!taskErrors.due_date}
+                  aria-describedby={
+                    taskErrors.due_date ? "task-date-error" : undefined
+                  }
                   required
                 />
+
+                {taskErrors.due_date && (
+                  <p
+                    id="task-date-error"
+                    className="auth-error"
+                    role="alert"
+                  >
+                    {taskErrors.due_date}
+                  </p>
+                )}
               </div>
 
               <div style={{ marginTop: "15px" }}>
                 <label>Priority</label>
+
                 <select
                   style={inputStyle}
                   name="priority"
@@ -847,6 +929,7 @@ function Tasks() {
                   }}
                 >
                   <Plus size={16} />
+
                   {uploadingTaskId === task.id
                     ? "Uploading..."
                     : "Upload File"}
